@@ -4,8 +4,8 @@ MORPH-FS (Morphology-Preserving Frequency-Space Filtering) is an ECG denoising f
 
 
 # RUN
-To evaluate, just run MORPH_FS_MAIN.m
+To evaluate, downlaod the required signals (*.dat) from arrhythmia and noise stress databases and run MORPH_FS_MAIN.m
 
 # Note: 
 
-Sample signals from MIT's Noise Stress database have been pre-loaded in the *.mat file but the downloadAndDecode.m has also been provided in utils to decode signals from the database.
+decode212.m and decode16.m have been provided to decode signals from these databases.
