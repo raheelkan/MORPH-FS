@@ -15,12 +15,12 @@ adcZero = 1024;
 ecg_clean = (ecg_clean - adcZero)/gain;
 
 % Offset-corrected noisy ECG (0 dB example)
-ecg_noisy = (ecg_plus6_corrected - adcZero)/gain;
+% ecg_noisy = (ecg_plus6_corrected - adcZero)/gain;
 
 duration = 300;
 retain = duration*Fs;
 ecg_clean = ecg_clean(1:retain);
-ecg_noisy = ecg_noisy(1:retain);
+% ecg_noisy = ecg_noisy(1:retain);
 
 
 
