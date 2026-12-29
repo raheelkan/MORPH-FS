@@ -3,8 +3,23 @@ clear;
 clc;
 close all;
 
-%% Load the previously downloaded noise components
-load(fullfile('ECG_Denoising_allSignals.mat'));
+%% Extract 600-second segment: 5th to 11th minute
+
+Fs = 360;
+
+startIdx = 5*60*Fs;
+endIdx   = 11*60*Fs;
+
+% Format 212
+[ecg_clean, ~] = decode212('mitdb/118.dat');
+
+
+[bw, ~] = decode212('nstdb/bw.dat');
+[ma, ~] = decode212('nstdb/ma.dat');
+[em, ~] = decode212('nstdb/em.dat');
+
+
+ecg_clean = ecg_clean(startIdx+1:endIdx);
 
 %% Physical calibration
 Fs = 360;
@@ -14,16 +29,6 @@ adcZero = 1024;
 % Original clean ECG
 ecg_clean = (ecg_clean - adcZero)/gain;
 
-% Offset-corrected noisy ECG (0 dB example)
-% ecg_noisy = (ecg_plus6_corrected - adcZero)/gain;
-
-duration = 300;
-retain = duration*Fs;
-ecg_clean = ecg_clean(1:retain);
-% ecg_noisy = ecg_noisy(1:retain);
-
-
-
 %% Add noise (Custom)
 % % Uncomment if you want to add custom noise from Noise Stress DB
 
@@ -32,14 +37,18 @@ MA = (ma - adcZero)/gain; % ECG in mV
 BW = (bw - adcZero)/gain; % ECG in mV
 % ecg_clean = (ecg_clean - adcZero)/gain; % ECG in mV
 tgt_snr = 0;
-[ecg_noisy, noise_mix, actual_snr] = add_mixed_noise(ecg_clean, MA, MA, MA, tgt_snr);
+[ecg_noisy, noise_mix, actual_snr] = add_mixed_noise(ecg_clean, EM, MA, BW, tgt_snr);
 
+duration = 300;
+retain = duration*Fs;
+ecg_clean = ecg_clean(1:retain);
+ecg_noisy = ecg_noisy(1:retain);
 
 %% Apply Notch Filter on Noisy ECG
 ecg_noisy = notch30_ECG(ecg_noisy, Fs);%, f0, Q)
 
 %% Perform Filtering: 
-dos = 0.4;
+dos = 0.15;
 
 [ecg_corrected, B, Bf, info] = periodicNLM_ECG_PanTompkins(ecg_noisy, Fs, 21, 7, dos);
 
